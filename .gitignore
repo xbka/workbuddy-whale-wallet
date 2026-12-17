@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+*.log
+scripts/pythonw-path.txt
+wallet-state.json
+wallet-debug.log
+wallet-error.log
