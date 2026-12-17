@@ -16,7 +16,7 @@ examples_en:
 - "Install the whale wallet"
 - "Close the whale wallet"
 allowed-tools: Bash,Read
-version: 1.2.0
+version: 1.3.0
 ---
 
 # 大肥鱼钱包（WorkBuddy 积分桌面挂件）
@@ -79,8 +79,7 @@ python scripts/wallet.py --autostart-status
 
 ## 是什么
 
-- 形象：`assets/DSniang02.png.b64`（带对话气泡的整图，挂件直接用它）；点击音效 `assets/Ya1.mp3.b64`、`assets/Ya2.mp3.b64`；
-  收起小图标用 `assets/DSniang1.png.b64`。
+- 形象：`assets/DSniang02.png.b64`（带对话气泡的整图，挂件直接用它）；收起小图标用 `assets/DSniang1.png.b64`（无音效）。
   素材以 **base64 文本** 随技能分发（技能市场上传禁止二进制文件），挂件首次运行时自动还原到
   `%LOCALAPPDATA%\WorkBuddyWhaleWallet\assets\`，无需手动处理；若技能目录下直接放了同名 `*.png / *.mp3` 则优先用现成的。
   > 注意：若要公开发布/上传市场，请确认这些素材的授权，或替换为你自己的原创形象后再发布。
@@ -92,7 +91,7 @@ python scripts/wallet.py --autostart-status
   - 明细模式：再加 `已用 … / …` 与 `到期 YYYY-MM-DD · 积分`
 - 交互：
   - 每 60 秒自动刷新；点一下大肥鱼立即刷新（15 秒内不重复打接口）；余额变化时数字滚动。
-  - 按下 Q 弹挤压、松开回弹；按下/松开播放音效（可关）。
+  - 按下 Q 弹挤压、松开回弹（静音，无音效）。
   - 点击按「洗牌袋」随机弹俏皮话，一轮内不重复；空闲 2.5 分钟后会自己说话（可关）。
   - 余额上涨（充值/赠金）单独冒泡 `余额变多啦 +X ～`。
   - 双击关闭文字泡：双击大肥鱼收起成 `DSniang1.png` 圆角小头像（约 46 DIP），再双击还原；
@@ -104,7 +103,7 @@ python scripts/wallet.py --autostart-status
     （作为主窗口附属窗口，不全局置顶）。
   - 随 WorkBuddy 启停：`watchdog.py` 常驻后台，检测到 WorkBuddy 启动就拉起挂件，关闭后挂件 10 秒内退出。
   - 取数失败沿用上次余额并标 `离线 · 上次 HH:MM`。
-  - 右键菜单：立即刷新（F5）/ 切换明细 / 收起成小图标（双击展开）/ 点击音效 / 空闲自动说话 /
+  - 右键菜单：立即刷新（F5）/ 切换明细 / 收起成小图标（双击展开）/ 空闲自动说话 /
     随 WorkBuddy 自动启停 / 退出大肥鱼。
 
 ## 依赖与注意
@@ -127,8 +126,7 @@ workbuddy-whale-wallet/
 ├── SKILL.md
 ├── assets/               # 均为 base64 文本，运行时还原到 %LOCALAPPDATA%\WorkBuddyWhaleWallet\assets\
 │   ├── DSniang02.png.b64 # 鲸鱼娘整图（自带对话气泡），挂件直接用它
-│   ├── DSniang1.png.b64  # 收起小图标 / 角色头像
-│   └── Ya1.mp3.b64 / Ya2.mp3.b64 # 按压 / 松开音效
+│   └── DSniang1.png.b64  # 收起小图标 / 角色头像
 ├── scripts/
 │   ├── deploy.py         # 一键部署（找 Python / 自启 / 桌面图标 / 启动守护 / 状态 / 卸载）
 │   ├── deploy.bat        # 双击版一键部署（自动找任意 Python 运行 deploy.py）

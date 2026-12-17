@@ -3,7 +3,7 @@
 """
 大肥鱼钱包 —— WorkBuddy 积分桌面挂件
 
-形象素材：assets/ 下的鲸鱼娘整图（DSniang02.png）、头像（DSniang1.png）与音效（Ya1/Ya2.mp3）。
+形象素材：assets/ 下的鲸鱼娘整图（DSniang02.png）与头像（DSniang1.png）。
 功能：
   · 60 秒自动刷新，点一下大肥鱼手动刷新，余额变化时数字滚动
   · 按下 Q 弹挤压、松开回弹
@@ -12,7 +12,7 @@
   · 双击收起 / 展开文字泡（收起为小头像）
   · 透明像素点击穿透；停靠在 WorkBuddy 窗口右下角（输入框上方、滚动条左侧），不挡发送/停止等按钮
   · 跟随 WorkBuddy 移动、最小化时隐藏、窗口关闭后自行退出；由 watchdog.py 随 WorkBuddy 启停
-  · 右键菜单：刷新 / 明细 / 音效 / 空闲说话 / 随 WorkBuddy 自动启停 / 退出
+  · 右键菜单：刷新 / 明细 / 空闲说话 / 随 WorkBuddy 自动启停 / 退出
 部署：用任意 Python 运行 scripts/deploy.py 即可一键部署（详见 SKILL.md）。
 数据来源：credit-usage-query 技能（WorkBuddy 本地 WBIPC 通道，只读）。
 """
@@ -41,7 +41,7 @@ except Exception as _imp_err:  # 例如 WorkBuddy 自带 Python 缺 tkinter
 
 BASE = Path(__file__).resolve().parent.parent          # 技能根目录
 ASSETS = BASE / "assets"
-_ASSET_NAMES = ("DSniang02.png", "DSniang1.png", "Ya1.mp3", "Ya2.mp3")
+_ASSET_NAMES = ("DSniang02.png", "DSniang1.png")
 
 
 def _runtime_assets():
@@ -296,38 +296,6 @@ def _dock_pos(wb, w=None, h=None):
     if y < min_y:
         y = min_y
     return x, y
-
-
-# ---------------------------------------------------------------- 音效（MCI）
-_sound_lock = threading.Lock()
-
-
-def play_sound(path):
-    """用 Windows MCI 异步播放短音效（不阻塞界面）。"""
-    try:
-        path = str(path)
-        if not os.path.exists(path):
-            return
-        mci = ctypes.windll.winmm.mciSendStringW
-        alias = "wbw%d" % (int(time.time() * 1000) % 100000000)
-
-        def _run(cmd):
-            buf = ctypes.create_unicode_buffer(256)
-            return mci(cmd, buf, 256, None)
-
-        def go():
-            with _sound_lock:
-                try:
-                    if _run('open "%s" type mpegvideo alias %s' % (path, alias)) == 0:
-                        _run("play %s" % alias)
-                        time.sleep(0.9)
-                        _run("close %s" % alias)
-                except Exception:
-                    pass
-
-        threading.Thread(target=go, daemon=True).start()
-    except Exception:
-        pass
 
 
 # ---------------------------------------------------------------- 取数
@@ -727,7 +695,6 @@ class WalletApp:
 
         st = self._load_state()
         self.detail = bool(st.get("detail", False))
-        self.sound_on = bool(st.get("sound", True))
         self.auto_say = bool(st.get("auto_say", True))
         self.last_remain = st.get("last_remain")
         self.collapsed = bool(st.get("collapsed", False))   # 手动关闭文字泡（收起成小图标）
@@ -764,7 +731,6 @@ class WalletApp:
         root.bind("<F5>", lambda e: self.refresh(force=True))
 
         self.menu = tk.Menu(root, tearoff=0)
-        self.var_snd = tk.BooleanVar(value=self.sound_on)
         self.var_say = tk.BooleanVar(value=self.auto_say)
         self.var_auto = tk.BooleanVar(value=os.path.exists(_vbs_path()))
 
@@ -795,7 +761,6 @@ class WalletApp:
         try:
             STATE_FILE.write_text(json.dumps({
                 "detail": self.detail,
-                "sound": self.sound_on,
                 "auto_say": self.auto_say,
                 "collapsed": self.collapsed,
                 "last_remain": self.last_remain,
@@ -962,8 +927,6 @@ class WalletApp:
         self.last_interact = time.time()
         self.moved = False
         self._press = (e.x_root, e.y_root, self.root.winfo_x(), self.root.winfo_y())
-        if self.sound_on:
-            play_sound(ASSETS / "Ya1.mp3")
         # 按下去的挤压感
         self._set_scale(1.035, 0.94)
 
@@ -978,8 +941,6 @@ class WalletApp:
 
     def _on_release(self, e):
         _dlog("release moved=%s" % self.moved)
-        if self.sound_on:
-            play_sound(ASSETS / "Ya2.mp3")
         if self.moved:
             self._set_scale(1.0, 1.0)
             return
@@ -1013,7 +974,6 @@ class WalletApp:
         m.add_command(label=("切换到明细" if not self.detail else "切换到简洁"), command=self.toggle_detail)
         m.add_command(label=("双击展开大肥鱼" if self._is_collapsed() else "收起成小图标（或双击）"),
                       command=self._toggle_collapsed)
-        m.add_checkbutton(label="点击音效", variable=self.var_snd, command=self.toggle_snd)
         m.add_checkbutton(label="空闲自动说话", variable=self.var_say, command=self.toggle_say)
         m.add_checkbutton(label="随 WorkBuddy 自动启停", variable=self.var_auto, command=self.toggle_auto)
         m.add_separator()
@@ -1027,10 +987,6 @@ class WalletApp:
         self.detail = not self.detail
         self._save_state()
         self._draw()
-
-    def toggle_snd(self):
-        self.sound_on = bool(self.var_snd.get())
-        self._save_state()
 
     def toggle_say(self):
         self.auto_say = bool(self.var_say.get())

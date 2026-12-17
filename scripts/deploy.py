@@ -408,7 +408,7 @@ def cmd_deploy():
     if alive:
         say("部署完成：大肥鱼钱包已显示在 WorkBuddy 窗口右下角。")
         say("  · 双击大肥鱼：收起 / 展开文字泡")
-        say("  · 右键：切换明细、音效、空闲说话、退出")
+        say("  · 右键：切换明细、空闲说话、退出")
         say("  · 之后随 WorkBuddy 自动启停，开机自启")
         return 0
     if wb_running():
